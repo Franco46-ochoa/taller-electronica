@@ -207,15 +207,6 @@
   }
 }
 
-.pdf-off-screen {
-  position: fixed;
-  top: 0;
-  left: -9999px;
-  width: 210mm;
-  z-index: -1;
-  background: white;
-}
-
     td {
       padding: 0.85rem 1rem;
       vertical-align: middle;

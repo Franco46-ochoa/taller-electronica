@@ -1,0 +1,307 @@
+:host {
+  display: block;
+  --charcoal: #1E2328;
+  --slate: #3A4452;
+  --cyan: #00C2E8;
+  --white: #FFFFFF;
+}
+
+.ordenes-tab {
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-title {
+  color: var(--white);
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 3px solid var(--cyan);
+  font-weight: 700;
+}
+
+.empresa-sub {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--charcoal);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  margin-bottom: 1rem;
+  border: 1px solid rgba(0, 194, 232, 0.2);
+
+  thead {
+    background: linear-gradient(135deg, var(--charcoal), #2a2f35);
+    color: var(--white);
+
+    th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 2px solid var(--cyan);
+      white-space: nowrap;
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background 0.2s ease;
+
+      &:hover { background: rgba(0, 194, 232, 0.1); }
+      &:last-child { border-bottom: none; }
+    }
+
+    td {
+      padding: 0.85rem 1rem;
+      vertical-align: middle;
+      color: var(--white);
+    }
+  }
+}
+
+.orden-form {
+  .card {
+    background: var(--charcoal);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(0, 194, 232, 0.2);
+
+    .card-header {
+      background: linear-gradient(135deg, var(--charcoal), #2a2f35);
+      color: var(--white);
+      border-radius: 12px 12px 0 0;
+      padding: 1rem 1.5rem;
+      border-bottom: 3px solid var(--cyan);
+      h5 { margin: 0; font-weight: 600; }
+    }
+
+    .card-body { padding: 1.5rem; }
+  }
+}
+
+.form-label {
+  color: var(--white);
+  font-weight: 500;
+}
+
+.form-control, .form-select {
+  background: var(--slate);
+  border: 1px solid rgba(0, 194, 232, 0.3);
+  color: var(--white);
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+
+  &:focus {
+    background: var(--charcoal);
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0, 194, 232, 0.2);
+    color: var(--white);
+  }
+
+  &::placeholder { color: rgba(255, 255, 255, 0.4); }
+}
+
+.is-invalid { border-color: #e74c3c; }
+
+.item-row {
+  display: grid;
+  grid-template-columns: 1fr 110px 140px 130px 42px;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr 70px 100px 42px;
+    grid-template-areas:
+      "desc desc desc desc"
+      "cant precio del del";
+
+    .item-desc { grid-area: desc; }
+    .item-num { min-width: 0; }
+    .item-sub { display: none; }
+  }
+}
+
+.item-sub {
+  color: var(--cyan);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.subtotal-linea {
+  text-align: right;
+  color: var(--white);
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(0, 194, 232, 0.2);
+
+  strong { color: var(--cyan); }
+}
+
+.empty-note {
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+  margin: 0;
+}
+
+.total-bar {
+  background: var(--charcoal);
+  border: 1px solid var(--cyan);
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  color: var(--white);
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: right;
+  margin-bottom: 1.5rem;
+
+  strong { color: var(--cyan); }
+}
+
+.form-buttons {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.estado-select {
+  min-width: 120px;
+  padding: 0.3rem 0.6rem;
+}
+
+.muted {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: var(--cyan);
+  border: 2px solid var(--cyan);
+  color: var(--charcoal);
+  font-weight: 600;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: transparent;
+    color: var(--cyan);
+    box-shadow: 0 4px 15px rgba(0, 194, 232, 0.4);
+  }
+}
+
+.btn-secondary {
+  background: var(--slate);
+  border: 2px solid var(--cyan);
+  color: var(--cyan);
+  font-weight: 600;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: var(--cyan);
+    color: var(--charcoal);
+  }
+}
+
+.btn-sm { padding: 0.4rem 0.8rem; border-radius: 6px; }
+
+.badge {
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.bg-warning { background: #f39c12 !important; color: var(--charcoal); }
+.bg-info { background: #3498db !important; color: var(--charcoal); }
+.bg-success { background: var(--cyan) !important; color: var(--charcoal); }
+.bg-secondary { background: #8e44ad !important; color: var(--white); }
+
+.alert-info {
+  background: var(--charcoal);
+  border: 1px solid var(--cyan);
+  color: var(--white);
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-content {
+  background: var(--charcoal);
+  border-radius: 12px;
+  max-width: 500px;
+  width: 90%;
+  max-height: 90vh;
+  overflow: auto;
+  animation: slideUp 0.3s ease;
+  border: 1px solid var(--cyan);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+  background: linear-gradient(135deg, var(--charcoal), #2a2f35);
+  color: var(--white);
+  padding: 1rem 1.5rem;
+  border-radius: 12px 12px 0 0;
+  border-bottom: 3px solid var(--cyan);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .modal-title { font-weight: 600; margin: 0; color: var(--white); }
+
+  .btn-close {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--cyan);
+    line-height: 1;
+    &:hover { opacity: 0.8; }
+  }
+}
+
+.modal-body {
+  padding: 1.5rem;
+  color: var(--white);
+}
+
+.modal-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid rgba(0, 194, 232, 0.3);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

@@ -1,26 +1,24 @@
-import { Component, inject, signal, ViewChild, ElementRef, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ReciboService } from '../../services/recibo.service';
 import { AuthService } from '../../services/auth.service';
+import { PdfService } from '../../services/pdf.service';
+import { OrdenesComponent } from '../ordenes/ordenes.component';
 import { Recibo, Balance } from '../../models/recibo.model';
-import { Capacitor } from '@capacitor/core';
-import { Filesystem, Directory } from '@capacitor/filesystem';
-import { Share } from '@capacitor/share';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, OrdenesComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent implements OnInit {
   private fb = inject(FormBuilder);
   private servicio = inject(ReciboService);
+  private pdf = inject(PdfService);
   auth = inject(AuthService);
   private router = inject(Router);
 
@@ -29,12 +27,7 @@ export class DashboardComponent implements OnInit {
     this.router.navigate(['/login']);
   }
 
-  @ViewChild('reciboPrint') reciboPrint!: ElementRef;
-  @ViewChild('pdfPrint') pdfPrint!: ElementRef;
-
-  tabActiva = signal<'ingreso' | 'salida' | 'historial' | 'balance' | 'presupuesto'>('ingreso');
-  pdfRecibo = signal<Recibo | null>(null);
-  pdfTipo = signal<'ingreso' | 'entrega' | 'presupuesto'>('ingreso');
+  tabActiva = signal<'ingreso' | 'salida' | 'historial' | 'balance' | 'presupuesto' | 'ordenes'>('ingreso');
 
   formularioIngreso: FormGroup = this.fb.group({
     clienteNombre: ['', Validators.required],
@@ -134,7 +127,7 @@ export class DashboardComponent implements OnInit {
     await this.actualizarHistorial();
   }
 
-  cambiarTab(tab: 'ingreso' | 'salida' | 'historial' | 'balance' | 'presupuesto') {
+  cambiarTab(tab: 'ingreso' | 'salida' | 'historial' | 'balance' | 'presupuesto' | 'ordenes') {
     this.tabActiva.set(tab);
     this.errorMsg.set(null);
     if (tab === 'salida' || tab === 'presupuesto') this.actualizarPendientes();
@@ -398,69 +391,19 @@ export class DashboardComponent implements OnInit {
 
   async descargarPDF() {
     const recibo = this.reciboGenerado();
-    if (recibo) await this.generarPDF(recibo, 'ingreso');
+    if (recibo) await this.pdf.descargarRecibo(recibo, 'ingreso');
   }
 
   async descargarPDFIngreso(recibo: Recibo) {
-    await this.generarPDF(recibo, 'ingreso');
+    await this.pdf.descargarRecibo(recibo, 'ingreso');
   }
 
   async descargarPDFEntregaRecibo(recibo: Recibo) {
-    await this.generarPDF(recibo, 'entrega');
+    await this.pdf.descargarRecibo(recibo, 'entrega');
   }
 
   async descargarPDFPresupuesto(recibo: Recibo) {
-    await this.generarPDF(recibo, 'presupuesto');
-  }
-
-  private async generarPDF(recibo: Recibo, tipo: 'ingreso' | 'entrega' | 'presupuesto') {
-    this.pdfRecibo.set(recibo);
-    this.pdfTipo.set(tipo);
-    await new Promise(r => setTimeout(r, 100));
-    const elemento = this.pdfPrint.nativeElement;
-    const canvas = await html2canvas(elemento, {
-      scale: 2,
-      useCORS: true,
-      scrollX: 0,
-      scrollY: 0,
-      windowWidth: elemento.scrollWidth,
-      windowHeight: elemento.scrollHeight
-    });
-    const imgData = canvas.toDataURL('image/png');
-    const pdf = new jsPDF('p', 'mm', 'a4');
-    const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-
-    if (pdfHeight <= pageHeight) {
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-    } else {
-      let heightLeft = pdfHeight;
-      let position = 0;
-      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
-      heightLeft -= pageHeight;
-      while (heightLeft > 0) {
-        position -= pageHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
-        heightLeft -= pageHeight;
-      }
-    }
-    const prefijo = tipo === 'entrega' ? 'Entrega' : tipo === 'presupuesto' ? 'Presupuesto' : 'Recibo';
-    const fileName = `${prefijo}_${recibo.id}.pdf`;
-
-    if (Capacitor.isNativePlatform()) {
-      const base64 = pdf.output('datauristring').split(',')[1];
-      const result = await Filesystem.writeFile({
-        path: fileName,
-        data: base64,
-        directory: Directory.Documents
-      });
-      await Share.share({ title: fileName, url: result.uri });
-    } else {
-      pdf.save(fileName);
-    }
-    this.pdfRecibo.set(null);
+    await this.pdf.descargarRecibo(recibo, 'presupuesto');
   }
 
   formatDate(date: Date): string {

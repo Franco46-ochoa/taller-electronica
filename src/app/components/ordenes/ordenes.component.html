@@ -1,0 +1,251 @@
+<div class="ordenes-tab">
+  <h2 class="section-title">
+    <i class="bi bi-tools"></i> Órdenes de Trabajo — Electro S.R.L
+  </h2>
+
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <p class="empresa-sub mb-0">Órdenes de trabajo de obras y construcción</p>
+    <button class="btn btn-primary" (click)="nuevaOrden()" *ngIf="!mostrarFormulario()">
+      <i class="bi bi-plus-circle"></i> Nueva Orden
+    </button>
+  </div>
+
+  <!-- Formulario nueva orden / edición -->
+  <div class="orden-form" *ngIf="mostrarFormulario()">
+    <form [formGroup]="formulario" (ngSubmit)="guardarOrden()">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="bi bi-clipboard2-pulse"></i> {{ ordenEditando() ? 'Editar Orden ' + ordenEditando()!.id : 'Nueva Orden de Trabajo' }}</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="cliente" class="form-label">Cliente / Obra *</label>
+              <input id="cliente" type="text" class="form-control" formControlName="cliente"
+                     [class.is-invalid]="formulario.get('cliente')?.touched && formulario.get('cliente')?.invalid"
+                     placeholder="Nombre del cliente o de la obra">
+            </div>
+            <div class="col-md-6">
+              <label for="telefono" class="form-label">Teléfono</label>
+              <input id="telefono" type="text" class="form-control" formControlName="telefono" placeholder="Teléfono de contacto">
+            </div>
+            <div class="col-md-12">
+              <label for="direccion" class="form-label">Dirección *</label>
+              <input id="direccion" type="text" class="form-control" formControlName="direccion"
+                     [class.is-invalid]="formulario.get('direccion')?.touched && formulario.get('direccion')?.invalid"
+                     placeholder="Dirección donde se realiza el trabajo">
+            </div>
+            <div class="col-md-12">
+              <label for="descripcion" class="form-label">Descripción del trabajo *</label>
+              <textarea id="descripcion" class="form-control" formControlName="descripcion" rows="2"
+                        [class.is-invalid]="formulario.get('descripcion')?.touched && formulario.get('descripcion')?.invalid"
+                        placeholder="Descripción general del trabajo a realizar"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mano de obra -->
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5><i class="bi bi-person-gear"></i> Mano de Obra</h5>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="agregarItem(itemsArray)">
+            <i class="bi bi-plus"></i> Agregar ítem
+          </button>
+        </div>
+        <div class="card-body">
+          <div formArrayName="items">
+            <div class="item-row" *ngFor="let item of itemsArray.controls; let i = index" [formGroupName]="i">
+              <div class="item-desc">
+                <input type="text" class="form-control" formControlName="descripcion" placeholder="Descripción del trabajo">
+              </div>
+              <div class="item-num">
+                <input type="number" class="form-control" formControlName="cantidad" min="0" step="any" placeholder="Cant.">
+              </div>
+              <div class="item-num">
+                <input type="number" class="form-control" formControlName="precioUnitario" min="0" step="any" placeholder="$ Unitario">
+              </div>
+              <div class="item-sub">
+                {{ formatCurrency((item.value.cantidad || 0) * (item.value.precioUnitario || 0)) }}
+              </div>
+              <div class="item-del">
+                <button type="button" class="btn btn-danger btn-sm" (click)="quitarItem(itemsArray, i)" title="Quitar ítem">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="subtotal-linea" *ngIf="itemsArray.length">
+            Subtotal mano de obra: <strong>{{ formatCurrency(subtotal(itemsArray)) }}</strong>
+          </div>
+          <p class="empty-note" *ngIf="!itemsArray.length">Sin ítems de mano de obra.</p>
+        </div>
+      </div>
+
+      <!-- Materiales -->
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5><i class="bi bi-box-seam"></i> Materiales</h5>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="agregarItem(materialesArray)">
+            <i class="bi bi-plus"></i> Agregar material
+          </button>
+        </div>
+        <div class="card-body">
+          <div formArrayName="materiales">
+            <div class="item-row" *ngFor="let item of materialesArray.controls; let i = index" [formGroupName]="i">
+              <div class="item-desc">
+                <input type="text" class="form-control" formControlName="descripcion" placeholder="Descripción del material">
+              </div>
+              <div class="item-num">
+                <input type="number" class="form-control" formControlName="cantidad" min="0" step="any" placeholder="Cant.">
+              </div>
+              <div class="item-num">
+                <input type="number" class="form-control" formControlName="precioUnitario" min="0" step="any" placeholder="$ Unitario">
+              </div>
+              <div class="item-sub">
+                {{ formatCurrency((item.value.cantidad || 0) * (item.value.precioUnitario || 0)) }}
+              </div>
+              <div class="item-del">
+                <button type="button" class="btn btn-danger btn-sm" (click)="quitarItem(materialesArray, i)" title="Quitar material">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="subtotal-linea" *ngIf="materialesArray.length">
+            Subtotal materiales: <strong>{{ formatCurrency(subtotal(materialesArray)) }}</strong>
+          </div>
+          <p class="empty-note" *ngIf="!materialesArray.length">Sin materiales.</p>
+        </div>
+      </div>
+
+      <div class="total-bar">
+        TOTAL: <strong>{{ formatCurrency(total()) }}</strong>
+      </div>
+
+      <div class="form-buttons">
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          <span *ngIf="!submitting()"><i class="bi bi-save"></i> {{ ordenEditando() ? 'Guardar Cambios' : 'Guardar Orden' }}</span>
+          <span *ngIf="submitting()">Guardando...</span>
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelarFormulario()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Lista de órdenes -->
+  <div class="table-responsive" *ngIf="!loading()">
+    <table class="custom-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Fecha</th>
+          <th>Cliente / Obra</th>
+          <th>Total</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let orden of ordenes()">
+          <td><strong>{{ orden.id }}</strong></td>
+          <td>{{ formatDate(orden.fecha) }}</td>
+          <td>
+            {{ orden.cliente }}<br>
+            <small class="muted">{{ orden.direccion }}</small>
+          </td>
+          <td><strong>{{ formatCurrency(orden.total) }}</strong></td>
+          <td>
+            <select class="form-select form-select-sm estado-select" [value]="orden.estado"
+                    (change)="cambiarEstado(orden, $event)">
+              <option *ngFor="let e of ESTADOS" [value]="e" [selected]="e === orden.estado">{{ e }}</option>
+            </select>
+            <span class="badge mt-1" [ngClass]="claseEstado(orden.estado)">{{ orden.estado }}</span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-secondary btn-sm" (click)="editarOrden(orden)" title="Editar orden">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-primary btn-sm" (click)="descargarPDF(orden)" title="Descargar PDF">
+                <i class="bi bi-file-pdf"></i>
+              </button>
+              <button class="btn btn-danger btn-sm" (click)="confirmarEliminacion(orden)" title="Eliminar orden">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="loading()" class="alert alert-info text-center">
+    <i class="bi bi-hourglass-split"></i> Cargando órdenes...
+  </div>
+
+  <div *ngIf="!loading() && ordenes().length === 0" class="alert alert-info text-center">
+    <i class="bi bi-inbox"></i> No hay órdenes de trabajo registradas.
+  </div>
+</div>
+
+<!-- Modal orden guardada -->
+<div class="modal-overlay" *ngIf="showModal()" (click)="cerrarModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5 class="modal-title">{{ ordenEditando() ? 'Orden Actualizada' : 'Orden Guardada' }}</h5>
+      <button class="btn-close" (click)="cerrarModal()">×</button>
+    </div>
+    <div class="modal-body" *ngIf="ordenGuardada() as orden">
+      <p><strong>Orden:</strong> {{ orden.id }}</p>
+      <p><strong>Cliente / Obra:</strong> {{ orden.cliente }}</p>
+      <p><strong>Total:</strong> {{ formatCurrency(orden.total) }}</p>
+      <p class="muted">Podés descargar la orden de trabajo en PDF para enviarla.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" (click)="descargarPDF(ordenGuardada()!); cerrarModal()">
+        <i class="bi bi-file-pdf"></i> Descargar PDF
+      </button>
+      <button class="btn btn-secondary" (click)="cerrarModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal eliminar -->
+<div class="modal-overlay" *ngIf="showModalEliminar()" (click)="cancelarEliminacion()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5 class="modal-title">Confirmar Eliminación</h5>
+      <button class="btn-close" (click)="cancelarEliminacion()">×</button>
+    </div>
+    <div class="modal-body">
+      <p *ngIf="ordenAEliminar() as orden">
+        ¿Eliminar la orden <strong>{{ orden.id }}</strong> de <strong>{{ orden.cliente }}</strong>?
+        Esta acción no se puede deshacer.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" (click)="ejecutarEliminacion()" [disabled]="submittingEliminacion()">
+        <span *ngIf="!submittingEliminacion()"><i class="bi bi-trash"></i> Sí, Eliminar</span>
+        <span *ngIf="submittingEliminacion()">Eliminando...</span>
+      </button>
+      <button class="btn btn-secondary" (click)="cancelarEliminacion()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal error -->
+<div class="modal-overlay" *ngIf="errorMsg()" (click)="cerrarError()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5 class="modal-title">Error</h5>
+      <button class="btn-close" (click)="cerrarError()">×</button>
+    </div>
+    <div class="modal-body">
+      <p>{{ errorMsg() }}</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="cerrarError()">Cerrar</button>
+    </div>
+  </div>
+</div>

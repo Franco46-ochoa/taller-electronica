@@ -29,6 +29,9 @@
     <button [class.active]="tabActiva() === 'balance'" (click)="cambiarTab('balance')">
       <i class="bi bi-graph-up"></i> Balance General
     </button>
+    <button [class.active]="tabActiva() === 'ordenes'" (click)="cambiarTab('ordenes')">
+      <i class="bi bi-tools"></i> Órdenes (Obra)
+    </button>
   </nav>
 
   @if (loading()) {
@@ -442,6 +445,12 @@
         </div>
       </section>
     }
+
+    @if (tabActiva() === 'ordenes') {
+      <section class="tab-content">
+        <app-ordenes />
+      </section>
+    }
   </main>
 
   @if (showModal()) {
@@ -758,139 +767,4 @@
     </div>
   }
 
-  <div #pdfPrint class="pdf-off-screen">
-    @if (pdfRecibo(); as r) {
-      @if (pdfTipo() === 'ingreso') {
-        <div class="recibo-preview">
-          <div class="recibo-header-row">
-            <div class="recibo-contacto">
-              <p><strong>Email:</strong> electronica.zenner&#64;gmail.com</p>
-              <p><strong>Teléfono:</strong> 3886104298</p>
-              <p><strong>Responsable:</strong> Juan Carlos Ochoa</p>
-            </div>
-            <div class="recibo-logo">
-              <h3>Electrónica Zenner's</h3>
-            </div>
-          </div>
-          <h2 class="recibo-titulo">RECIBO DE RECEPCIÓN DE APARATO ELECTRÓNICO</h2>
-          <div class="recibo-id">{{ r.id }} — {{ formatDate(r.fecha) }}</div>
-          <div class="recibo-cliente">
-            <h4>Datos del Cliente</h4>
-            <table>
-              <tr><td><strong>Nombre:</strong></td><td>{{ r.cliente.nombre }}</td></tr>
-              <tr><td><strong>Dirección:</strong></td><td>{{ r.cliente.direccion }}</td></tr>
-              <tr><td><strong>Teléfono:</strong></td><td>{{ r.cliente.telefono }}</td></tr>
-            </table>
-          </div>
-          <div class="recibo-aparato">
-            <h4>Detalles del Equipo</h4>
-            <table>
-              <thead><tr><th>Tipo</th><th>Marca</th><th>Modelo</th><th>N° Serie</th></tr></thead>
-              <tbody><tr><td>{{ r.aparato.tipo }}</td><td>{{ r.aparato.marca }}</td><td>{{ r.aparato.modelo }}</td><td>{{ r.aparato.numSerie }}</td></tr></tbody>
-            </table>
-          </div>
-          <div class="recibo-observaciones">
-            <h4>Observaciones</h4>
-            <div class="observaciones-box">{{ r.observaciones }}</div>
-          </div>
-          <div class="recibo-footer">
-            <div class="firma-line"><span>Firma del Técnico</span></div>
-            <div class="firma-line"><span>Firma del Cliente</span></div>
-          </div>
-        </div>
-      }
-      @if (pdfTipo() === 'entrega') {
-        <div class="recibo-preview">
-          <div class="recibo-header-row">
-            <div class="recibo-contacto">
-              <p><strong>Email:</strong> electronica.zenner&#64;gmail.com</p>
-              <p><strong>Teléfono:</strong> 3886104298</p>
-              <p><strong>Responsable:</strong> Juan Carlos Ochoa</p>
-            </div>
-            <div class="recibo-logo">
-              <h3>Electrónica Zenner's</h3>
-            </div>
-          </div>
-          <h2 class="recibo-titulo">COMPROBANTE DE ENTREGA DE EQUIPO</h2>
-          <div class="recibo-id">{{ r.id }} — {{ formatDate(r.fechaEntrega || r.fecha) }}</div>
-          <div class="recibo-cliente">
-            <h4>Datos del Cliente</h4>
-            <table>
-              <tr><td><strong>Nombre:</strong></td><td>{{ r.cliente.nombre }}</td></tr>
-              <tr><td><strong>Dirección:</strong></td><td>{{ r.cliente.direccion }}</td></tr>
-              <tr><td><strong>Teléfono:</strong></td><td>{{ r.cliente.telefono }}</td></tr>
-            </table>
-          </div>
-          <div class="recibo-aparato">
-            <h4>Equipo Entregado</h4>
-            <table>
-              <thead><tr><th>Tipo</th><th>Marca</th><th>Modelo</th><th>N° Serie</th></tr></thead>
-              <tbody><tr><td>{{ r.aparato.tipo }}</td><td>{{ r.aparato.marca }}</td><td>{{ r.aparato.modelo }}</td><td>{{ r.aparato.numSerie }}</td></tr></tbody>
-            </table>
-          </div>
-          <div class="recibo-entrega-info">
-            <h4>Detalles de la Entrega</h4>
-            <table>
-              <tr><td><strong>Fecha de ingreso:</strong></td><td>{{ formatDate(r.fecha) }}</td></tr>
-              <tr><td><strong>Fecha de entrega:</strong></td><td>{{ formatDate(r.fechaEntrega || r.fecha) }}</td></tr>
-              <tr><td><strong>Costo de reparación:</strong></td><td>{{ formatCurrency(r.costoReparacion) }}</td></tr>
-              <tr><td><strong>Observaciones finales:</strong></td><td>{{ r.observaciones || 'Sin observaciones' }}</td></tr>
-            </table>
-          </div>
-          <div class="presupuesto-validez">
-            <p>El trabajo realizado posee una garantía de 3 meses a partir de la fecha de entrega.</p>
-          </div>
-          <div class="recibo-footer">
-            <div class="firma-line"><span>Firma del Técnico</span></div>
-            <div class="firma-line"><span>Firma del Cliente</span></div>
-          </div>
-        </div>
-      }
-      @if (pdfTipo() === 'presupuesto') {
-        <div class="recibo-preview">
-          <div class="recibo-header-row">
-            <div class="recibo-contacto">
-              <p><strong>Email:</strong> electronica.zenner&#64;gmail.com</p>
-              <p><strong>Teléfono:</strong> 3886104298</p>
-              <p><strong>Responsable:</strong> Juan Carlos Ochoa</p>
-            </div>
-            <div class="recibo-logo">
-              <h3>Electrónica Zenner's</h3>
-            </div>
-          </div>
-          <h2 class="recibo-titulo">PRESUPUESTO DE REPARACIÓN</h2>
-          <div class="recibo-id">{{ r.id }} — {{ formatDate(r.fecha) }}</div>
-          <div class="recibo-cliente">
-            <h4>Datos del Cliente</h4>
-            <table>
-              <tr><td><strong>Nombre:</strong></td><td>{{ r.cliente.nombre }}</td></tr>
-              <tr><td><strong>Dirección:</strong></td><td>{{ r.cliente.direccion }}</td></tr>
-              <tr><td><strong>Teléfono:</strong></td><td>{{ r.cliente.telefono }}</td></tr>
-            </table>
-          </div>
-          <div class="recibo-aparato">
-            <h4>Detalles del Equipo</h4>
-            <table>
-              <thead><tr><th>Tipo</th><th>Marca</th><th>Modelo</th><th>N° Serie</th></tr></thead>
-              <tbody><tr><td>{{ r.aparato.tipo }}</td><td>{{ r.aparato.marca }}</td><td>{{ r.aparato.modelo }}</td><td>{{ r.aparato.numSerie }}</td></tr></tbody>
-            </table>
-          </div>
-          <div class="recibo-observaciones">
-            <h4>Diagnóstico</h4>
-            <div class="observaciones-box">{{ r.presupuesto?.diagnostico || 'Sin diagnóstico cargado' }}</div>
-          </div>
-          <div class="presupuesto-costo">
-            <span class="presupuesto-costo-label">Costo de la reparación:</span>
-            <span class="presupuesto-costo-valor">{{ formatCurrency(r.presupuesto?.costo || 0) }}</span>
-          </div>
-          <div class="presupuesto-validez">
-            <p>Este presupuesto tiene una validez de 15 días a partir de la fecha de emisión.</p>
-          </div>
-          <div class="recibo-footer">
-            <div class="firma-line"><span>Firma del Técnico</span></div>
-          </div>
-        </div>
-      }
-    }
-  </div>
 </div>
