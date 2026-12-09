@@ -54,16 +54,19 @@
           </button>
         </div>
         <div class="card-body">
+          <div class="item-head" *ngIf="itemsArray.length">
+            <div>Descripción</div><div>m²</div><div>$ Unitario/m²</div><div></div><div></div>
+          </div>
           <div formArrayName="items">
             <div class="item-row" *ngFor="let item of itemsArray.controls; let i = index" [formGroupName]="i">
               <div class="item-desc">
                 <input type="text" class="form-control" formControlName="descripcion" placeholder="Descripción del trabajo">
               </div>
               <div class="item-num">
-                <input type="number" class="form-control" formControlName="cantidad" min="0" step="any" placeholder="Cant.">
+                <input type="number" class="form-control" formControlName="cantidad" min="0" step="any" placeholder="m²">
               </div>
               <div class="item-num">
-                <input type="number" class="form-control" formControlName="precioUnitario" min="0" step="any" placeholder="$ Unitario">
+                <input type="number" class="form-control" formControlName="precioUnitario" min="0" step="any" placeholder="$ por m²">
               </div>
               <div class="item-sub">
                 {{ formatCurrency((item.value.cantidad || 0) * (item.value.precioUnitario || 0)) }}
@@ -91,6 +94,9 @@
           </button>
         </div>
         <div class="card-body">
+          <div class="item-head" *ngIf="materialesArray.length">
+            <div>Descripción</div><div>Cant.</div><div>$ Unitario</div><div></div><div></div>
+          </div>
           <div formArrayName="materiales">
             <div class="item-row" *ngFor="let item of materialesArray.controls; let i = index" [formGroupName]="i">
               <div class="item-desc">

@@ -24,8 +24,14 @@ interface Empresa {
   lineas: string[];
 }
 
+const CONTACTO_ELECTRO = [
+  'Email: Joncharles1004@gmail.com',
+  'Teléfono: 3886104298',
+  'Responsable: Juan Carlos Ochoa'
+];
+
 const EMPRESA_ZENNERS: Empresa = { nombre: "Electrónica Zenner's", lineas: CONTACTO };
-const EMPRESA_ELECTRO: Empresa = { nombre: 'Electro S.R.L', lineas: CONTACTO };
+const EMPRESA_ELECTRO: Empresa = { nombre: 'Electro S.R.L', lineas: CONTACTO_ELECTRO };
 
 @Injectable({
   providedIn: 'root'
@@ -136,7 +142,7 @@ export class PdfService {
     const subMat = orden.materiales.reduce((s, i) => s + i.cantidad * i.precioUnitario, 0);
 
     p.seccion('Mano de Obra');
-    p.tabla(['Descripción', 'Cant.', 'P. Unitario', 'Subtotal'],
+    p.tabla(['Descripción', 'm²', 'P. Unitario/m²', 'Subtotal'],
       orden.items.length ? aFilas(orden.items) : [['Sin ítems', '-', '-', '-']],
       [95, 20, 32, 33]);
     p.subtotalLine('Subtotal mano de obra:', this.formatCurrency(subMO));

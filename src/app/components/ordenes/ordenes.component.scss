@@ -112,6 +112,20 @@
 
 .is-invalid { border-color: #e74c3c; }
 
+.item-head {
+  display: grid;
+  grid-template-columns: 1fr 110px 140px 130px 42px;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
 .item-row {
   display: grid;
   grid-template-columns: 1fr 110px 140px 130px 42px;
